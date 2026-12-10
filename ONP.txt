@@ -1,0 +1,139 @@
+def policz_onp(lista):
+  stos = []
+  
+  for rzecz in lista:
+    if rzecz in ["+", "-", "*", "/"]:
+      if len(stos) < 2:
+        print("nieprawidlowie dzialanie")
+        return None
+      prawa = stos.pop()
+      lewa = stos.pop()
+      if rzecz == "+":
+        dod = prawa + lewa
+        stos.append(dod)
+      elif rzecz == "-":
+        odj = lewa - prawa 
+        stos.append(odj)
+      elif rzecz == "*":
+        mn = prawa * lewa
+        stos.append(mn)
+      elif rzecz == "/":
+        if prawa == 0:
+          print("blad, dzielenie przez 0")
+          return None
+        dziel = lewa / prawa
+        stos.append(dziel)
+    else:
+      a = float(rzecz)
+      stos.append(a)
+  if len(stos) != 1:
+    print("nieprawidlowe wyrazenie")
+    return None
+  return stos[0]
+
+
+
+def waznosc_operatorow(op):
+  if op in ["+", "-"]:
+    return 1
+  elif op in ["*", "/"]:
+    return 2
+  else:
+    return 0
+
+def zmiana_na_onp(lista):
+  wyjscie = []
+  stos = []
+  poprzedni = ""
+  for rzecz in lista:
+    if rzecz in ["+", "-", "*", "/"]:
+      while len(stos) > 0 and waznosc_operatorow(stos[-1]) >= waznosc_operatorow(rzecz):
+        b = stos.pop()
+        wyjscie.append(b)
+      stos.append(rzecz)
+    elif rzecz == "(":
+      if poprzedni != "" and poprzedni not in ["+", "-", "*", "/", "("]:
+        print("brakuje operatora")
+        return None
+      stos.append(rzecz)
+    elif rzecz == ")":
+      while len(stos) > 0 and stos[-1] != "(":
+        c = stos.pop()
+        wyjscie.append(c)
+      if len(stos) > 0:
+        stos.pop()
+      else:
+        print("zle wpisane nawiasy")
+        return None
+    else:
+      if poprzedni != "" and poprzedni not in ["+", "-", "*", "/", "("]:
+        print("brakuje operatora")
+        return None
+      wyjscie.append(rzecz)
+    poprzedni = rzecz
+
+  while len(stos) > 0:
+    a = stos.pop()
+    if a == "(":
+      print("zle wpisane nawiasy")
+      return None
+    wyjscie.append(a)
+  return wyjscie
+
+def dzielenie_wyrazow(tekst):
+  pojedyncze = []
+  tymczasowe = ""
+  for rzecz in tekst:
+    if rzecz.isdigit() or rzecz == ".":
+      tymczasowe = tymczasowe + rzecz
+    else:
+      if len(tymczasowe) > 0:
+        if poprawnosc_liczby(tymczasowe) == False:
+          print("niepoprawna liczba: ", tymczasowe)
+          return None
+        pojedyncze.append(tymczasowe)
+        tymczasowe = ""
+      if rzecz == " ":
+        pass
+      elif rzecz == "-" and (len(pojedyncze) == 0 or pojedyncze[-1] in ["+", "-", "*", "/", "("]):
+        tymczasowe = "-"
+      elif rzecz in ["+", "-", "*", "/", "(", ")"]:
+        pojedyncze.append(rzecz)
+      else:
+        print("niedozwolony znak: ", rzecz)
+        return None
+        
+  if len(tymczasowe) > 0:
+    if poprawnosc_liczby(tymczasowe) == False:
+          print("niepoprawna liczba: ", tymczasowe)
+          return None
+    pojedyncze.append(tymczasowe)
+  if len(pojedyncze) == 0:
+    print("puste wyrazenie")
+    return None
+  return pojedyncze
+  
+
+def poprawnosc_liczby(napis):
+  if napis.count(".") > 1:
+    return False
+  if napis in ["-", ".", "-."]:
+    return False
+  else:
+    return True
+
+    
+while True:
+  dzialanie = input("podaj dzialanie lub wpisz KONIEC by zakonczyc: ")
+  if dzialanie == "koniec" or dzialanie == "KONIEC":
+    print("koniec...")
+    break
+  else:
+    etap_pierwszy = dzielenie_wyrazow(dzialanie)
+    if etap_pierwszy != None:
+      etap_drugi = zmiana_na_onp(etap_pierwszy)
+      if etap_drugi != None:
+        etap_trzeci = policz_onp(etap_drugi)
+        if etap_trzeci != None:
+          print("Postać ONP:", " ".join(etap_drugi))
+          print("Wynik:", etap_trzeci)
